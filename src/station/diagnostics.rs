@@ -81,7 +81,7 @@ macro_rules! enum_from_zbus_string_value {
     };
 }
 
-#[derive(Debug, EnumString, strum::Display, Clone)]
+#[derive(Debug, Clone, Copy, PartialEq, EnumString, strum::Display, strum::IntoStaticStr)]
 pub enum StationSecurity {
     // Options from
     // https://git.kernel.org/pub/scm/network/wireless/iwd.git/tree/src/diagnostic.c#n124
@@ -113,7 +113,7 @@ pub enum StationSecurity {
 
 enum_from_zbus_string_value!(StationSecurity);
 
-#[derive(Debug, EnumString, strum::Display, Clone)]
+#[derive(Debug, Clone, Copy, PartialEq, EnumString, strum::Display, strum::IntoStaticStr)]
 pub enum Mode {
     #[strum(serialize = "802.11n")]
     N,
@@ -125,7 +125,7 @@ pub enum Mode {
 
 enum_from_zbus_string_value!(Mode);
 
-#[derive(Debug, EnumString, strum::Display, Clone)]
+#[derive(Debug, Clone, Copy, PartialEq, EnumString, strum::Display, strum::IntoStaticStr)]
 pub enum PairwiseCipher {
     #[strum(serialize = "TKIP")]
     Tkip,
