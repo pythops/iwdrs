@@ -161,7 +161,7 @@ impl StationDiagnostics {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, EnumString, strum::Display)]
+#[derive(Debug, Clone, Copy, PartialEq, EnumString, strum::Display, strum::IntoStaticStr)]
 #[strum(ascii_case_insensitive)]
 pub enum State {
     Connected,
