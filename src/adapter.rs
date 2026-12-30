@@ -1,5 +1,4 @@
-use zbus::{Connection, Proxy, Result};
-use zvariant::OwnedObjectPath;
+use zbus::{Connection, OwnedObjectPath, Proxy, Result};
 
 use crate::iwd_interface::iwd_interface_impl;
 

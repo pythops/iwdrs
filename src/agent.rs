@@ -1,8 +1,7 @@
 use std::{future::Future, str::FromStr};
 
 use strum::EnumString;
-use zbus::{Connection, Proxy, interface};
-use zvariant::OwnedObjectPath;
+use zbus::{Connection, OwnedObjectPath, Proxy, interface};
 
 use crate::{error::agent::Canceled, iwd_interface::IwdInterface, network::Network};
 
@@ -146,7 +145,7 @@ impl<A: Agent> AgentInterface<A> {
     async fn request_user_password(
         &self,
         network_path: OwnedObjectPath,
-        user_name: zvariant::Optional<String>,
+        user_name: zbus::Optional<String>,
     ) -> zbus::fdo::Result<String> {
         let network = Network::new(self.connection.clone(), network_path).await?;
         let user_name = user_name.as_ref();

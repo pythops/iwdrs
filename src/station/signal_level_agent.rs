@@ -1,8 +1,7 @@
 use std::ops::{Bound, RangeBounds};
 
 use uuid::Uuid;
-use zbus::{Connection, interface};
-use zvariant::OwnedObjectPath;
+use zbus::{Connection, OwnedObjectPath, interface};
 
 use crate::{iwd_interface::IwdInterface, station::Station};
 

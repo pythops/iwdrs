@@ -1,7 +1,7 @@
 use std::{collections::HashMap, str::FromStr, time::Duration};
 
 use strum::EnumString;
-use zvariant::Value;
+use zbus::Variant;
 
 #[derive(Debug, Clone)]
 pub struct ActiveStationDiagnostics {
@@ -23,7 +23,7 @@ pub struct ActiveStationDiagnostics {
 }
 
 impl ActiveStationDiagnostics {
-    pub(crate) fn from_zbus_map(body: HashMap<String, Value>) -> zbus::Result<Self> {
+    pub(crate) fn from_zbus_map(body: HashMap<String, Variant>) -> zbus::Result<Self> {
         macro_rules! some_try_into {
             ($map:ident, $key:expr) => {
                 match $map.get($key) {
@@ -68,14 +68,14 @@ impl ActiveStationDiagnostics {
 
 macro_rules! enum_from_zbus_string_value {
     ($enum_ty:ty) => {
-        impl<'v> TryFrom<&'v Value<'v>> for $enum_ty {
-            type Error = zbus::zvariant::Error;
+        impl<'v> TryFrom<&'v Variant<'v>> for $enum_ty {
+            type Error = zbus::Error;
 
-            fn try_from(value: &'v Value) -> Result<Self, Self::Error> {
-                let Value::Str(value) = value else {
-                    return Err(zbus::zvariant::Error::IncorrectType);
+            fn try_from(value: &'v Variant) -> Result<Self, Self::Error> {
+                let Variant::Str(value) = value else {
+                    return Err(zbus::Error::IncorrectType);
                 };
-                Self::from_str(value.as_str()).map_err(|_| zvariant::Error::IncorrectType)
+                Self::from_str(value.as_str()).map_err(|_| zbus::Error::IncorrectType)
             }
         }
     };

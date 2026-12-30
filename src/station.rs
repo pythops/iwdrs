@@ -2,9 +2,7 @@ use std::{cmp::Reverse, collections::HashMap, str::FromStr};
 
 use futures_lite::{Stream, StreamExt, stream};
 use strum::EnumString;
-use zvariant::{OwnedObjectPath, OwnedValue, Value};
-
-use zbus::{Connection, Proxy};
+use zbus::{Connection, OwnedObjectPath, OwnedVariant, Proxy, Variant};
 
 use crate::{
     error::{
@@ -44,7 +42,10 @@ impl Station {
     }
 
     pub async fn state(&self) -> zbus::Result<State> {
-        self.proxy.get_property("State").await
+        self.proxy
+            .get_property::<OwnedVariant>("State")
+            .await?
+            .try_into()
     }
 
     pub async fn state_stream(
@@ -155,7 +156,7 @@ impl StationDiagnostics {
         let diagnostic = self.proxy.call_method("GetDiagnostics", &()).await?;
 
         let body = diagnostic.body();
-        let body: HashMap<String, Value> = body.deserialize()?;
+        let body: HashMap<String, Variant> = body.deserialize()?;
 
         Ok(diagnostics::ActiveStationDiagnostics::from_zbus_map(body)?)
     }
@@ -171,11 +172,11 @@ pub enum State {
     Roaming,
 }
 
-impl TryFrom<OwnedValue> for State {
-    type Error = zvariant::Error;
+impl TryFrom<OwnedVariant> for State {
+    type Error = zbus::Error;
 
-    fn try_from(value: OwnedValue) -> Result<Self, Self::Error> {
+    fn try_from(value: OwnedVariant) -> Result<Self, Self::Error> {
         let state_string: String = value.try_into()?;
-        Self::from_str(&state_string).map_err(|_| zvariant::Error::IncorrectType)
+        Self::from_str(&state_string).map_err(|_| zbus::Error::IncorrectType)
     }
 }

@@ -1,5 +1,4 @@
-use zbus::{Connection, Proxy, Result};
-use zvariant::OwnedObjectPath;
+use zbus::{Connection, OwnedObjectPath, OwnedVariant, Proxy, Result};
 
 use crate::{iwd_interface::iwd_interface_impl, network::NetworkType};
 
@@ -16,7 +15,10 @@ impl KnownNetwork {
     }
 
     pub async fn network_type(&self) -> Result<NetworkType> {
-        self.proxy.get_property("Type").await
+        self.proxy
+            .get_property::<OwnedVariant>("Type")
+            .await?
+            .try_into()
     }
 
     pub async fn hidden(&self) -> Result<bool> {

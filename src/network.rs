@@ -2,8 +2,7 @@ use std::str::FromStr;
 
 use futures_lite::Stream;
 use strum::EnumString;
-use zbus::{Connection, Proxy, Result as ZbusResult};
-use zvariant::{OwnedObjectPath, OwnedValue};
+use zbus::{Connection, OwnedObjectPath, OwnedVariant, Proxy, Result as ZbusResult};
 
 use crate::{
     device::Device,
@@ -45,7 +44,10 @@ impl Network {
     }
 
     pub async fn network_type(&self) -> ZbusResult<NetworkType> {
-        self.proxy.get_property("Type").await
+        self.proxy
+            .get_property::<OwnedVariant>("Type")
+            .await?
+            .try_into()
     }
 
     pub async fn known_network(&self) -> ZbusResult<Option<KnownNetwork>> {
@@ -72,11 +74,11 @@ pub enum NetworkType {
     Eap,
 }
 
-impl TryFrom<OwnedValue> for NetworkType {
-    type Error = zvariant::Error;
+impl TryFrom<OwnedVariant> for NetworkType {
+    type Error = zbus::Error;
 
-    fn try_from(value: OwnedValue) -> Result<Self, Self::Error> {
+    fn try_from(value: OwnedVariant) -> Result<Self, Self::Error> {
         let state_string: String = value.try_into()?;
-        Self::from_str(&state_string).map_err(|_| zvariant::Error::IncorrectType)
+        Self::from_str(&state_string).map_err(|_| zbus::Error::IncorrectType)
     }
 }

@@ -11,11 +11,11 @@ use crate::{
 use std::collections::HashMap;
 use uuid::Uuid;
 use zbus::{
-    Connection, fdo::ObjectManagerProxy, names::OwnedInterfaceName, proxy::CacheProperties,
+    Connection, OwnedObjectPath, OwnedVariant, fdo::ObjectManagerProxy, names::OwnedInterfaceName,
+    proxy::CacheProperties,
 };
-use zvariant::{OwnedObjectPath, OwnedValue};
 
-type OwnedPropertiesMap = HashMap<String, OwnedValue>;
+type OwnedPropertiesMap = HashMap<String, OwnedVariant>;
 type OwnedInterfaceMap = HashMap<OwnedInterfaceName, OwnedPropertiesMap>;
 
 #[derive(Debug)]
@@ -29,8 +29,8 @@ impl Session {
         let connection = Connection::system().await?;
 
         let object_manager = ObjectManagerProxy::builder(&connection)
-            .destination("net.connman.iwd")?
-            .path("/")?
+            .destination("net.connman.iwd")
+            .path("/")
             .cache_properties(CacheProperties::No)
             .build()
             .await?;

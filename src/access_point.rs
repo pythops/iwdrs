@@ -1,7 +1,5 @@
 use std::collections::HashMap;
-use zvariant::{OwnedObjectPath, Value};
-
-use zbus::{Connection, Proxy};
+use zbus::{Connection, OwnedObjectPath, Proxy, Variant};
 
 use crate::{
     error::{
@@ -38,7 +36,7 @@ impl AccessPoint {
     pub async fn networks(&self) -> zbus::Result<Vec<HashMap<String, String>>> {
         let networks = self.proxy.call_method("GetOrderedNetworks", &()).await?;
         let body = networks.body();
-        let body: Vec<HashMap<String, Value>> = body.deserialize()?;
+        let body: Vec<HashMap<String, Variant>> = body.deserialize()?;
         let body = body
             .into_iter()
             .map(|map| {
@@ -89,7 +87,7 @@ impl AccessPointDiagnostics {
         let diagnostic = self.proxy.call_method("GetDiagnostics", &()).await?;
 
         let body = diagnostic.body();
-        let body: Vec<HashMap<String, Value>> = body.deserialize()?;
+        let body: Vec<HashMap<String, Variant>> = body.deserialize()?;
         let body = body
             .into_iter()
             .map(|map| {

@@ -1,6 +1,5 @@
 use futures_lite::{Stream, StreamExt, stream};
-use zbus::Proxy;
-use zvariant::OwnedValue;
+use zbus::{OwnedVariant, Proxy};
 
 pub mod access_point;
 pub mod adapter;
@@ -16,7 +15,7 @@ pub mod network;
 pub mod session;
 pub mod station;
 
-async fn property_stream<T: TryFrom<OwnedValue, Error = zvariant::Error> + Unpin>(
+async fn property_stream<T: TryFrom<OwnedVariant, Error = zbus::Error> + Unpin>(
     proxy: Proxy<'static>,
     initial_value: zbus::Result<T>,
     property_name: &'static str,
@@ -28,9 +27,9 @@ async fn property_stream<T: TryFrom<OwnedValue, Error = zvariant::Error> + Unpin
     Ok(Box::pin(
         stream::iter([initial_value]).chain(
             proxy
-                .receive_property_changed(property_name)
+                .receive_property_changed::<OwnedVariant>(property_name)
                 .await
-                .then(|property_changed| async move { property_changed.get().await }),
+                .then(|property_changed| async move { property_changed.get().await?.try_into() }),
         ),
     ))
 }

@@ -1,5 +1,4 @@
-use zbus::{Connection, Proxy};
-use zvariant::OwnedObjectPath;
+use zbus::{Connection, OwnedObjectPath, Proxy};
 
 const DESTINATION: &str = "net.connman.iwd";
 
